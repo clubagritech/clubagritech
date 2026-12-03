@@ -1,8 +1,8 @@
-
 import { askLLM } from "./llm.js";
 import { speechToText, textToSpeech } from "./voice.js";
 import { findCity, getWeather } from "./weather.js";
 import { getVegetation } from "./vegetation.js";
+import { searchAgroWiki } from "./agrowiki.js";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -19,6 +19,15 @@ const UNAVAILABLE = {
   en: "The service is currently unavailable, please try again later.",
   fr: "Le service est momentanément indisponible, réessayez plus tard.",
 };
+
+// تحويل نتائج AgroWiki إلى نص يفهمه النموذج
+function formatWiki(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return "";
+  return (
+    "معطيات من موسوعة AgroWiki:\n" +
+    JSON.stringify(rows).slice(0, 3000)
+  );
+}
 
 export default {
   async fetch(request, env) {
@@ -188,13 +197,25 @@ export default {
       }
 
       // =========================================
-      // 6. LLM ENGINE
+      // 6. AGROWIKI (الموسوعة الزراعية المغربية)
+      // =========================================
+      let wiki = "";
+
+      try {
+        wiki = formatWiki(await searchAgroWiki(env, prompt));
+      } catch (err) {
+        console.error("AgroWiki error:", err.message);
+      }
+
+      // =========================================
+      // 7. LLM ENGINE
       // =========================================
       const answer = await askLLM(
         env,
         prompt,
         lang,
-        weather
+        weather,
+        wiki
       );
 
       return new Response(answer, {
