@@ -1,3 +1,4 @@
+
 {
   "name": "ai",
   "main": "index.js",
@@ -9,5 +10,8 @@
   },
   "observability": {
     "enabled": true
+  },
+  "vars": {
+    "EE_PROJECT_ID": "YOUR_GOOGLE_CLOUD_PROJECT_ID"
   }
 }
