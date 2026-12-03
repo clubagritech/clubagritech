@@ -1,5 +1,6 @@
 import { askLLM } from "./llm.js";
 import { speechToText, textToSpeech } from "./voice.js";
+import { findCity, getWeather } from "./weather.js";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -59,7 +60,23 @@ export default {
     }
 
     try {
-      const answer = await askLLM(env, prompt, lang);
+      // الموقع: من lat/lon فالرابط، ولا من اسم المدينة فالسؤال
+      const lat = parseFloat(url.searchParams.get("lat"));
+      const lon = parseFloat(url.searchParams.get("lon"));
+      const place =
+        Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : findCity(prompt);
+
+      let weather = "";
+      if (place) {
+        try {
+          weather = await getWeather(place);
+        } catch (err) {
+          console.error(err.message);
+          weather = "بيانات الطقس ما متوفراش دابا. گولها للمستخدم إلا سول على الطقس، وما تخترعش أرقام.";
+        }
+      }
+
+      const answer = await askLLM(env, prompt, lang, weather);
       return new Response(answer, {
         headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" },
       });
