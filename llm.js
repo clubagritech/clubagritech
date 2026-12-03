@@ -1,5 +1,6 @@
 import { askGroq } from "./providers/groq.js";
 import { askGemini } from "./providers/gemini.js";
+import { askMistral } from "./providers/mistral.js";
 import { askOpenRouter } from "./providers/openrouter.js";
 import { SYSTEM_PROMPT } from "./prompts/system.js";
 import { buildRules } from "./prompts/rules.js";
@@ -8,18 +9,25 @@ import { buildRules } from "./prompts/rules.js";
 const PROVIDERS = [
   { name: "groq", ask: askGroq },
   { name: "gemini", ask: askGemini },
+  { name: "mistral", ask: askMistral },
   { name: "openrouter", ask: askOpenRouter },
 ];
 
 // التعليمات النهائية التي تُرسل مع كل طلب
 const SYSTEM = `${SYSTEM_PROMPT.trim()}\n\nالقواعد:\n${buildRules()}`;
 
-export async function askLLM(env, prompt) {
+// لغات الواجهة المدعومة
+const LANG_NAMES = { en: "English", ar: "العربية", fr: "français" };
+
+export async function askLLM(env, prompt, lang = "ar") {
   const errors = [];
+  const system =
+    SYSTEM +
+    `\n\nأجب دائماً بلغة المستخدم المختارة: ${LANG_NAMES[lang] || LANG_NAMES.ar}.`;
 
   for (const provider of PROVIDERS) {
     try {
-      return await provider.ask(env, prompt, SYSTEM);
+      return await provider.ask(env, prompt, system);
     } catch (err) {
       errors.push(`${provider.name}: ${err.message}`);
     }
