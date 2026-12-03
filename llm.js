@@ -19,10 +19,15 @@ const SYSTEM = `${SYSTEM_PROMPT.trim()}\n\nالقواعد:\n${buildRules()}`;
 // لغات الواجهة المدعومة
 const LANG_NAMES = { en: "English", ar: "العربية", fr: "français" };
 
-// تعليمة استعمال موسوعة AgroWiki
+// قاعدة استعمال موسوعة AgroWiki (تُطبَّق دائماً)
 const WIKI_RULE =
-  "إذا وُجدت معطيات من موسوعة AgroWiki أدناه، اعتمد عليها كمصدر أول " +
-  "واذكر أنها من AgroWiki. إذا لم تحتوِ على الجواب، قل ذلك بوضوح ولا تخترع معلومات.";
+  "ممنوع منعاً باتاً اختراع أسماء مبيدات أو جرعات أو مواعيد معالجة. " +
+  "لا تعطِ اسم مبيد أو جرعة إلا إذا ورد حرفياً في معطيات AgroWiki أدناه. " +
+  "إذا لم توجد المعلومة، قل ذلك بوضوح وانصح بسؤال تقني زراعي أو الرجوع إلى نشرة منتج مرخَّص من ONSSA. " +
+  "اذكر أن المعلومة من AgroWiki عندما تعتمد عليها. " +
+  "لا تكتب أي رابط صورة بنفسك ولا تقل إنك لا تستطيع عرض الصور: النظام يضيف صور AgroWiki تلقائياً.";
+
+const NO_WIKI = "(لا توجد معطيات من AgroWiki لهذا السؤال.)";
 
 export async function askLLM(env, prompt, lang = "ar", weather = "", wiki = "") {
   const errors = [];
@@ -30,7 +35,7 @@ export async function askLLM(env, prompt, lang = "ar", weather = "", wiki = "") 
     SYSTEM +
     `\n\nأجب دائماً بلغة المستخدم المختارة: ${LANG_NAMES[lang] || LANG_NAMES.ar}.` +
     (weather ? `\n\n${weather}` : "") +
-    (wiki ? `\n\n${WIKI_RULE}\n\n${wiki}` : "");
+    `\n\n${WIKI_RULE}\n\n${wiki || NO_WIKI}`;
 
   for (const provider of PROVIDERS) {
     try {
