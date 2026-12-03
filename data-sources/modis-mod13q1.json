@@ -1,0 +1,21 @@
+{
+  "source_id": "NASA_MODIS_MOD13Q1_061",
+  "title": "MODIS/Terra Vegetation Indices 16-Day L3 Global 250m SIN Grid V061",
+  "provider": "NASA LP DAAC",
+  "author": "Didan, Kamel",
+  "publication_year": 2021,
+  "platform": "Terra",
+  "sensor": "MODIS",
+  "product": "MOD13Q1",
+  "version": "061",
+  "spatial_resolution": "250m",
+  "temporal_resolution": "16 days",
+  "indicators": [
+    "NDVI",
+    "EVI",
+    "DetailedQA"
+  ],
+  "doi": "https://doi.org/10.5067/MODIS/MOD13Q1.061",
+  "access_date": "2026-12-03",
+  "provider_url": "https://lpdaac.usgs.gov/"
+}
