@@ -42,7 +42,6 @@ export default {
 
     // =========================================
     // 1. MODIS VEGETATION API
-    // NDVI / EVI / DetailedQA
     // =========================================
     if (url.pathname === "/vegetation" && request.method === "GET") {
       const lat = Number(url.searchParams.get("lat"));
@@ -58,19 +57,12 @@ export default {
       ) {
         return Response.json(
           { error: "Invalid coordinates" },
-          {
-            status: 400,
-            headers: CORS,
-          }
+          { status: 400, headers: CORS }
         );
       }
 
       try {
-        const vegetation = await getVegetation({
-          lat,
-          lon,
-          env,
-        });
+        const vegetation = await getVegetation({ lat, lon, env });
 
         return Response.json(vegetation, {
           headers: {
@@ -86,10 +78,7 @@ export default {
             error: "Vegetation data unavailable",
             source: "NASA MODIS MOD13Q1 V061",
           },
-          {
-            status: 502,
-            headers: CORS,
-          }
+          { status: 502, headers: CORS }
         );
       }
     }
@@ -99,15 +88,12 @@ export default {
     // =========================================
     if (url.pathname === "/stt" && request.method === "POST") {
       try {
-        return new Response(
-          await speechToText(env, request),
-          {
-            headers: {
-              ...CORS,
-              "Content-Type": "text/plain; charset=utf-8",
-            },
-          }
-        );
+        return new Response(await speechToText(env, request), {
+          headers: {
+            ...CORS,
+            "Content-Type": "text/plain; charset=utf-8",
+          },
+        });
       } catch (err) {
         console.error("STT error:", err.message);
 
@@ -134,15 +120,12 @@ export default {
       }
 
       try {
-        return new Response(
-          await textToSpeech(env, text),
-          {
-            headers: {
-              ...CORS,
-              "Content-Type": "audio/mpeg",
-            },
-          }
-        );
+        return new Response(await textToSpeech(env, text), {
+          headers: {
+            ...CORS,
+            "Content-Type": "audio/mpeg",
+          },
+        });
       } catch (err) {
         console.error("TTS error:", err.message);
 
@@ -176,9 +159,7 @@ export default {
         lon >= -180 &&
         lon <= 180;
 
-      const place = validCoordinates
-        ? { lat, lon }
-        : findCity(prompt);
+      const place = validCoordinates ? { lat, lon } : findCity(prompt);
 
       // =========================================
       // 5. WEATHER ENGINE
@@ -192,3 +173,49 @@ export default {
           console.error("Weather error:", err.message);
 
           weather =
+            "بيانات الطقس غير متوفرة حالياً. لا تخترع أرقاماً أو توقعات جوية.";
+        }
+      }
+
+      // =========================================
+      // 6. AGROWIKI (الموسوعة الزراعية المغربية)
+      // =========================================
+      let wiki = "";
+      let images = [];
+
+      try {
+        const rows = await searchAgroWiki(env, prompt);
+        wiki = formatWiki(rows);
+        images = [
+          ...new Set(rows.map((r) => getImage(env, r)).filter(Boolean)),
+        ].slice(0, 3);
+      } catch (err) {
+        console.error("AgroWiki error:", err.message);
+      }
+
+      // =========================================
+      // 7. LLM ENGINE
+      // =========================================
+      let answer = await askLLM(env, prompt, lang, weather, wiki);
+
+      // إضافة صور AgroWiki في آخر الجواب
+      if (images.length) {
+        answer += "\n\n" + images.map((u) => `![AgroWiki](${u})`).join("\n");
+      }
+
+      return new Response(answer, {
+        headers: {
+          ...CORS,
+          "Content-Type": "text/plain; charset=utf-8",
+        },
+      });
+    } catch (err) {
+      console.error("Main AI error:", err.message);
+
+      return new Response(UNAVAILABLE[lang], {
+        status: 500,
+        headers: CORS,
+      });
+    }
+  },
+};
