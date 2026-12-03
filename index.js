@@ -7,6 +7,16 @@ const CORS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
+// اللغات المدعومة (الافتراضي: العربية)
+const LANGS = ["en", "ar", "fr"];
+
+// رسالة الخطأ حسب اللغة
+const UNAVAILABLE = {
+  ar: "الخدمة غير متاحة حالياً، حاول لاحقاً.",
+  en: "The service is currently unavailable, please try again later.",
+  fr: "Le service est momentanément indisponible, réessayez plus tard.",
+};
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -14,6 +24,8 @@ export default {
     }
 
     const url = new URL(request.url);
+    const langParam = (url.searchParams.get("lang") || "").toLowerCase();
+    const lang = LANGS.includes(langParam) ? langParam : "ar";
 
     // تحويل الكلام إلى نص
     if (url.pathname === "/stt" && request.method === "POST") {
@@ -41,19 +53,19 @@ export default {
 
     const prompt = (url.searchParams.get("q") || "").slice(0, 500);
 
-    // بدون q: قدّم صفحة الدردشة
+    // بدون q: قدّم صفحة الدردشة وملفاتها (public)
     if (!prompt) {
       return env.ASSETS.fetch(request);
     }
 
     try {
-      const answer = await askLLM(env, prompt);
+      const answer = await askLLM(env, prompt, lang);
       return new Response(answer, {
         headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" },
       });
     } catch (err) {
       console.error(err.message);
-      return new Response("الخدمة غير متاحة حالياً، حاول لاحقاً.", { status: 500, headers: CORS });
+      return new Response(UNAVAILABLE[lang], { status: 500, headers: CORS });
     }
   },
 };
