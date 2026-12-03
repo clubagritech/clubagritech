@@ -2,7 +2,7 @@ import { askLLM } from "./llm.js";
 import { speechToText, textToSpeech } from "./voice.js";
 import { findCity, getWeather } from "./weather.js";
 import { getVegetation } from "./vegetation.js";
-import { searchAgroWiki } from "./agrowiki.js";
+import { searchAgroWiki, getImage } from "./agrowiki.js";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -192,46 +192,3 @@ export default {
           console.error("Weather error:", err.message);
 
           weather =
-            "بيانات الطقس غير متوفرة حالياً. لا تخترع أرقاماً أو توقعات جوية.";
-        }
-      }
-
-      // =========================================
-      // 6. AGROWIKI (الموسوعة الزراعية المغربية)
-      // =========================================
-      let wiki = "";
-
-      try {
-        wiki = formatWiki(await searchAgroWiki(env, prompt));
-      } catch (err) {
-        console.error("AgroWiki error:", err.message);
-      }
-
-      // =========================================
-      // 7. LLM ENGINE
-      // =========================================
-      const answer = await askLLM(
-        env,
-        prompt,
-        lang,
-        weather,
-        wiki
-      );
-
-      return new Response(answer, {
-        headers: {
-          ...CORS,
-          "Content-Type": "text/plain; charset=utf-8",
-        },
-      });
-
-    } catch (err) {
-      console.error("Main AI error:", err.message);
-
-      return new Response(UNAVAILABLE[lang], {
-        status: 500,
-        headers: CORS,
-      });
-    }
-  },
-};
