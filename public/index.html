@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AgroSynth — المساعد الفلاحي الذكي</title>
+<title>AgroSynth — Smart Agricultural Assistant</title>
 <link rel="icon" href="https://agro-synth.github.io/AgroSynth/1000007537.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,7 +24,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%}
-body{font-family:'Noto Sans Arabic','Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+body{font-family:'Inter','Noto Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+html[lang="ar"] body{font-family:'Noto Sans Arabic','Inter',system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
 button{border:0;cursor:pointer;background:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -59,6 +60,11 @@ svg{width:17px;height:17px;flex-shrink:0}
 .model-btn{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700;font-size:13px;display:flex;align-items:center}
 .live{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(114,178,138,.1)}
+.tools{display:flex;align-items:center;gap:8px}
+.langs{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.langs button{padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.langs button:hover{color:var(--text)}
+.langs button.on{background:var(--accent-soft);color:var(--text)}
 .icon-btn{width:36px;height:36px;border-radius:9px;color:var(--muted);display:grid;place-items:center;border:1px solid transparent}
 .icon-btn:hover{background:var(--panel);border-color:var(--line);color:var(--text)}
 .menu-btn{display:none}
@@ -90,7 +96,8 @@ svg{width:17px;height:17px;flex-shrink:0}
 .act:hover{background:var(--panel-2);color:var(--text)}
 .act svg{width:14px;height:14px}
 .typing .avatar{animation:pulse 1.4s ease-in-out infinite}
-/* From Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/ugly-bulldog-75
+
+/* Light loader (simple questions) — From Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/ugly-bulldog-75
    MIT License, Copyright (c) satyamchaudharydev (satyam) */
 .agro-loading{--speed-of-animation:.9s;--first-color:#4c86f9;--second-color:#49a84c;--third-color:#f6bb02;--fourth-color:#f6bb02;--fifth-color:#2196f3;display:flex;justify-content:center;align-items:center;width:100px;gap:6px;height:100px}
 .agro-loading span{width:4px;height:50px;background:var(--first-color);animation:agro-scale var(--speed-of-animation) ease-in-out infinite}
@@ -99,6 +106,27 @@ svg{width:17px;height:17px;flex-shrink:0}
 .agro-loading span:nth-child(4){background:var(--fourth-color);animation-delay:-.6s}
 .agro-loading span:nth-child(5){background:var(--fifth-color);animation-delay:-.5s}
 @keyframes agro-scale{0%,40%,100%{transform:scaleY(.05)}20%{transform:scaleY(1)}}
+
+/* Cube loader (complex / long tasks) — From Uiverse.io by lukepadiachy - https://uiverse.io/lukepadiachy/funny-moose-89
+   MIT License, Copyright (c) lukepadiachy (🅿️adi)
+   Adapted: size is a CSS variable so it can be scaled inside the chat. */
+.my-loader{--cube-size:200px;width:var(--cube-size);height:var(--cube-size);perspective:1000px;margin:100px auto}
+.rubiks-cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:my-rotateCube 5s infinite linear}
+.my-loader .face{position:absolute;display:flex;flex-wrap:wrap;width:100%;height:100%}
+.my-loader .face.front{transform:translateZ(calc(var(--cube-size)/2))}
+.my-loader .face.back{transform:rotateY(180deg) translateZ(calc(var(--cube-size)/2))}
+.my-loader .face.left{transform:rotateY(-90deg) translateZ(calc(var(--cube-size)/2))}
+.my-loader .face.right{transform:rotateY(90deg) translateZ(calc(var(--cube-size)/2))}
+.my-loader .face.top{transform:rotateX(90deg) translateZ(calc(var(--cube-size)/2))}
+.my-loader .face.bottom{transform:rotateX(-90deg) translateZ(calc(var(--cube-size)/2))}
+.my-loader .cube{width:calc(100%/3);height:calc(100%/3);box-sizing:border-box;border:1px solid #000}
+@keyframes my-rotateCube{0%{transform:rotateX(0deg) rotateY(0deg)}100%{transform:rotateX(360deg) rotateY(360deg)}}
+/* inside the chat: smaller, no big margin */
+.deep{display:flex;align-items:center;gap:18px;padding:14px 8px}
+.deep .my-loader{--cube-size:72px;margin:0;flex-shrink:0}
+.deep-txt{font-size:13px;color:var(--muted);line-height:1.7;animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.55}50%{opacity:1}}
+
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,119,87,.35)}50%{box-shadow:0 0 0 6px rgba(217,119,87,0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
@@ -129,7 +157,8 @@ svg{width:17px;height:17px;flex-shrink:0}
 
 @media(max-width:900px){.sidebar{width:230px}.welcome h2{font-size:29px}}
 @media(max-width:700px){
-  .sidebar{position:fixed;top:0;bottom:0;inset-inline-start:0;width:80vw;max-width:300px;z-index:900;transform:translateX(100%);transition:transform .28s;padding-top:max(14px,env(safe-area-inset-top))}
+  .sidebar{position:fixed;top:0;bottom:0;inset-inline-start:0;width:80vw;max-width:300px;z-index:900;transform:translateX(-100%);transition:transform .28s;padding-top:max(14px,env(safe-area-inset-top))}
+  [dir="rtl"] .sidebar{transform:translateX(100%)}
   .sidebar.open{transform:none}
   .backdrop.on{display:block;position:fixed;inset:0;background:rgba(8,8,7,.55);z-index:899}
   .menu-btn{display:grid}.live{display:none}.topbar{padding:0 12px}
@@ -137,6 +166,7 @@ svg{width:17px;height:17px;flex-shrink:0}
   .bubble{font-size:14px;max-width:calc(100vw - 74px)}
   .composer-zone{padding:12px}.bar input{font-size:16px}.hint{display:none}
   .sdel,.acts{opacity:1}
+  .langs button{padding:6px 8px}
 }
 </style>
 </head>
@@ -147,13 +177,13 @@ svg{width:17px;height:17px;flex-shrink:0}
       <div class="brand"><div class="mark"><img src="https://agro-synth.github.io/AgroSynth/1000007537.jpg" alt="" onerror="this.remove()"></div><span>AgroSynth</span></div>
     </div>
     <button class="new-chat" id="newChat">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>محادثة جديدة</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="newChat"></span>
     </button>
-    <div class="side-title">المحادثات السابقة</div>
+    <div class="side-title" data-i18n="history"></div>
     <div class="sessions" id="sessions"></div>
     <div class="side-footer">
       <button class="side-item" id="sideTheme">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg><span>المظهر</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg><span data-i18n="theme"></span>
       </button>
     </div>
   </aside>
@@ -162,15 +192,22 @@ svg{width:17px;height:17px;flex-shrink:0}
   <main class="main">
     <header class="topbar">
       <div class="model">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة">
+        <button class="icon-btn menu-btn" id="menuBtn" data-i18n-label="menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div class="model-btn">AgroSynth AI</div>
-        <div class="live"><i></i><span>متصل</span></div>
+        <div class="live"><i></i><span data-i18n="online"></span></div>
       </div>
-      <button class="icon-btn" id="themeBtn" aria-label="تبديل المظهر">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
-      </button>
+      <div class="tools">
+        <div class="langs" id="langs" role="group" aria-label="Language">
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="ar">العربية</button>
+          <button type="button" data-lang="fr">FR</button>
+        </div>
+        <button class="icon-btn" id="themeBtn" data-i18n-label="toggleTheme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+        </button>
+      </div>
     </header>
 
     <section class="chat" id="chat"><div class="chat-inner" id="inner"></div></section>
@@ -178,35 +215,84 @@ svg{width:17px;height:17px;flex-shrink:0}
     <div class="composer-zone">
       <div class="composer">
         <div class="bar">
-          <input id="input" type="text" maxlength="500" placeholder="اكتب سؤالك لـ AgroSynth…" autocomplete="off" aria-label="سؤالك">
-          <button class="mic" id="mic" type="button" aria-label="محادثة صوتية" title="محادثة صوتية">
+          <input id="input" type="text" maxlength="500" data-i18n-ph="placeholder" data-i18n-label="question" autocomplete="off">
+          <button class="mic" id="mic" type="button" data-i18n-label="voice" data-i18n-title="voice">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           </button>
-          <button class="send" id="send" aria-label="إرسال">
+          <button class="send" id="send" data-i18n-label="sendLbl">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
           </button>
         </div>
-        <div class="hint">قد يخطئ AgroSynth. تحقق دائماً من المعلومات المهمة.</div>
+        <div class="hint" data-i18n="hint"></div>
       </div>
     </div>
   </main>
 </div>
-<div class="voice-screen" id="voiceScreen" role="dialog" aria-label="محادثة صوتية">
+<div class="voice-screen" id="voiceScreen" role="dialog" data-i18n-label="voice">
   <div class="agro-loading" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="voice-status" id="voiceStatus" role="status"></div>
-  <button class="voice-close" id="voiceClose" type="button">إنهاء المحادثة</button>
+  <button class="voice-close" id="voiceClose" type="button" data-i18n="endVoice"></button>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 const API = "https://ai.clubagritech.workers.dev";
 const LOGO = "https://agro-synth.github.io/AgroSynth/1000007537.jpg";
-const SUGGESTIONS = [
-  ["ما أنسب موعد لزراعة الطماطم؟", '<path d="M12 22V12M12 12 3 7l9-5 9 5-9 5Z"/>'],
-  ["كيف أعرف أن نباتاتي تحتاج الماء؟", '<path d="M12 3c3 4 6 7 6 10.5A6 6 0 0 1 6 13.5C6 10 9 7 12 3Z"/>'],
-  ["اشرح لي التسميد المتوازن", '<path d="M9 3v4M15 3v4M4 11h16M6 11l1 10h10l1-10"/>'],
-  ["ما هي أمراض الزيتون الشائعة؟", '<path d="M17 18a5 5 0 0 0-10 0"/><circle cx="12" cy="9" r="4"/><path d="M3 20h18"/>']
+
+/* ===== Translations: English is the base language, Arabic and French are translations ===== */
+const I18N = {
+  en: {
+    title:"AgroSynth — Smart Agricultural Assistant", newChat:"New chat", history:"Previous chats", empty:"No previous chats",
+    theme:"Appearance", toggleTheme:"Toggle theme", menu:"Menu", online:"Online",
+    kicker:"AGROSYNTH • AGRICULTURAL AI", welcomeTitle:"Welcome to AgroSynth",
+    welcomeDesc:"Your smart farming assistant. Ask about crops, soil, irrigation, fertilization and diseases, and I will answer briefly and clearly.",
+    placeholder:"Ask AgroSynth your question…", question:"Your question", voice:"Voice conversation", sendLbl:"Send",
+    hint:"AgroSynth can make mistakes. Always verify important information.",
+    endVoice:"End conversation", micStarting:"Starting microphone…", listening:"🎤 Speak, I'm listening", thinking:"🤔 Thinking…", speaking:"🔊 Speaking…",
+    thinkingLbl:"Thinking", deep:"Working on a complex request… this may take a little longer.",
+    noReply:"No reply received from the server.", errPrefix:"An error occurred: ", copy:"Copy", listen:"Listen", del:"Delete",
+    copied:"Copied", copyFail:"Could not copy", deleted:"Chat deleted", ttsFail:"Audio is not available right now",
+    sttFail:"Could not recognize speech", micFail:"Could not use the microphone", locale:"en-US",
+    suggestions:["When is the best time to plant tomatoes?","How do I know my plants need water?","Explain balanced fertilization","What are the common olive tree diseases?"]
+  },
+  ar: {
+    title:"AgroSynth — المساعد الفلاحي الذكي", newChat:"محادثة جديدة", history:"المحادثات السابقة", empty:"لا توجد محادثات سابقة",
+    theme:"المظهر", toggleTheme:"تبديل المظهر", menu:"القائمة", online:"متصل",
+    kicker:"AGROSYNTH • الذكاء الفلاحي", welcomeTitle:"مرحباً بك في AgroSynth",
+    welcomeDesc:"مساعدك الفلاحي الذكي. اسأل عن المحاصيل، التربة، السقي، التسميد والأمراض، وسأجيبك باختصار ووضوح.",
+    placeholder:"اكتب سؤالك لـ AgroSynth…", question:"سؤالك", voice:"محادثة صوتية", sendLbl:"إرسال",
+    hint:"قد يخطئ AgroSynth. تحقق دائماً من المعلومات المهمة.",
+    endVoice:"إنهاء المحادثة", micStarting:"جاري تشغيل الميكروفون…", listening:"🎤 تكلم، أنا أستمع", thinking:"🤔 أفكر…", speaking:"🔊 أتحدث…",
+    thinkingLbl:"جاري التفكير", deep:"أشتغل على طلب معقد… قد يستغرق الأمر وقتاً أطول قليلاً.",
+    noReply:"لم يصلني رد من الخادم.", errPrefix:"حدث خطأ: ", copy:"نسخ", listen:"استمع", del:"حذف",
+    copied:"تم النسخ", copyFail:"تعذر النسخ", deleted:"تم حذف المحادثة", ttsFail:"الصوت غير متاح حالياً",
+    sttFail:"تعذر التعرف على الكلام", micFail:"تعذر استعمال الميكروفون", locale:"ar-MA",
+    suggestions:["ما أنسب موعد لزراعة الطماطم؟","كيف أعرف أن نباتاتي تحتاج الماء؟","اشرح لي التسميد المتوازن","ما هي أمراض الزيتون الشائعة؟"]
+  },
+  fr: {
+    title:"AgroSynth — Assistant agricole intelligent", newChat:"Nouvelle conversation", history:"Conversations précédentes", empty:"Aucune conversation précédente",
+    theme:"Apparence", toggleTheme:"Changer le thème", menu:"Menu", online:"En ligne",
+    kicker:"AGROSYNTH • IA AGRICOLE", welcomeTitle:"Bienvenue sur AgroSynth",
+    welcomeDesc:"Votre assistant agricole intelligent. Posez vos questions sur les cultures, le sol, l'irrigation, la fertilisation et les maladies, et je répondrai de façon brève et claire.",
+    placeholder:"Posez votre question à AgroSynth…", question:"Votre question", voice:"Conversation vocale", sendLbl:"Envoyer",
+    hint:"AgroSynth peut se tromper. Vérifiez toujours les informations importantes.",
+    endVoice:"Terminer la conversation", micStarting:"Activation du microphone…", listening:"🎤 Parlez, je vous écoute", thinking:"🤔 Je réfléchis…", speaking:"🔊 Je parle…",
+    thinkingLbl:"Réflexion en cours", deep:"Je travaille sur une demande complexe… cela peut prendre un peu plus de temps.",
+    noReply:"Aucune réponse reçue du serveur.", errPrefix:"Une erreur est survenue : ", copy:"Copier", listen:"Écouter", del:"Supprimer",
+    copied:"Copié", copyFail:"Copie impossible", deleted:"Conversation supprimée", ttsFail:"Le son n'est pas disponible pour le moment",
+    sttFail:"Reconnaissance vocale impossible", micFail:"Impossible d'utiliser le microphone", locale:"fr-FR",
+    suggestions:["Quel est le meilleur moment pour planter les tomates ?","Comment savoir si mes plantes ont besoin d'eau ?","Explique-moi la fertilisation équilibrée","Quelles sont les maladies courantes de l'olivier ?"]
+  }
+};
+const ICONS = [
+  '<path d="M12 22V12M12 12 3 7l9-5 9 5-9 5Z"/>',
+  '<path d="M12 3c3 4 6 7 6 10.5A6 6 0 0 1 6 13.5C6 10 9 7 12 3Z"/>',
+  '<path d="M9 3v4M15 3v4M4 11h16M6 11l1 10h10l1-10"/>',
+  '<path d="M17 18a5 5 0 0 0-10 0"/><circle cx="12" cy="9" r="4"/><path d="M3 20h18"/>'
 ];
+
+let lang = "en";
+const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
 
 const $ = id => document.getElementById(id);
 const inner = $("inner"), chat = $("chat"), input = $("input"), sendBtn = $("send");
@@ -214,11 +300,26 @@ let sessions = [], current = null, busy = false;
 
 function load(){ try{ sessions = JSON.parse(localStorage.getItem("agro_sessions")||"[]"); }catch(e){ sessions=[]; } }
 function save(){ try{ localStorage.setItem("agro_sessions", JSON.stringify(sessions.slice(0,30))); }catch(e){} }
-function setTheme(t){ document.documentElement.dataset.theme=t; try{ localStorage.setItem("agro_theme",t); }catch(e){} }
+function setTheme(v){ document.documentElement.dataset.theme=v; try{ localStorage.setItem("agro_theme",v); }catch(e){} }
 
-function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
+function applyLang(l){
+  lang = I18N[l] ? l : "en";
+  const root = document.documentElement;
+  root.lang = lang; root.dir = lang==="ar" ? "rtl" : "ltr";
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-label]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.i18nLabel)));
+  document.querySelectorAll("[data-i18n-title]").forEach(el=>el.title=t(el.dataset.i18nTitle));
+  document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+  try{ localStorage.setItem("agro_lang",lang); }catch(e){}
+  renderSessions();
+  if(!current) welcome();
+}
+
+function toast(m){ const el=$("toast"); el.textContent=m; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
 function clean(s){ return String(s||"").replace(/\*\*/g,"").replace(/\*/g,"").replace(/^#{1,6}\s*/gm,"").replace(/^\s*[-•]\s+/gm,"– ").replace(/`/g,"").trim(); }
-function now(){ return new Date().toLocaleTimeString("ar-MA",{hour:"2-digit",minute:"2-digit"}); }
+function now(){ return new Date().toLocaleTimeString(t("locale"),{hour:"2-digit",minute:"2-digit"}); }
 function avatar(bot){
   const a=document.createElement("div"); a.className="avatar";
   if(bot){ const i=new Image(); i.alt=""; i.onerror=()=>i.remove(); i.src=LOGO; a.appendChild(i); }
@@ -230,11 +331,14 @@ function scrollDown(){ chat.scrollTop = chat.scrollHeight; }
 function welcome(){
   inner.innerHTML = "";
   const w=document.createElement("div"); w.className="welcome";
-  w.innerHTML='<div class="kicker">AGROSYNTH • الذكاء الفلاحي</div><h2>مرحباً بك في AgroSynth</h2><p>مساعدك الفلاحي الذكي. اسأل عن المحاصيل، التربة، السقي، التسميد والأمراض، وسأجيبك باختصار ووضوح.</p><div class="chips"></div>';
+  w.innerHTML='<div class="kicker"></div><h2></h2><p></p><div class="chips"></div>';
+  w.querySelector(".kicker").textContent=t("kicker");
+  w.querySelector("h2").textContent=t("welcomeTitle");
+  w.querySelector("p").textContent=t("welcomeDesc");
   const box=w.querySelector(".chips");
-  SUGGESTIONS.forEach(([q,p])=>{
+  t("suggestions").forEach((q,i)=>{
     const b=document.createElement("button"); b.className="chip";
-    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">'+p+'</svg><span></span>';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">'+ICONS[i]+'</svg><span></span>';
     b.querySelector("span").textContent=q; b.onclick=()=>send(q); box.appendChild(b);
   });
   inner.appendChild(w);
@@ -250,10 +354,10 @@ function addUser(text){
 function addBot(text, isErr){
   const m=document.createElement("div"); m.className="msg "+(isErr?"err":"bot");
   const b=document.createElement("div"); b.className="bubble";
-  const t=clean(text);
-  if(isErr){ b.textContent=t; }
+  const c0=clean(text);
+  if(isErr){ b.textContent=c0; }
   else{
-    t.split(/\n+/).forEach(line=>{
+    c0.split(/\n+/).forEach(line=>{
       const l=line.trim(); if(!l) return;
       const d=document.createElement("div");
       d.className = (/:$/.test(l)&&l.length<60) ? "ln hd" : (/^(\d+[\.\)]|–)/.test(l) ? "ln li" : "ln");
@@ -261,34 +365,66 @@ function addBot(text, isErr){
     });
     const tm=document.createElement("div"); tm.className="time"; tm.textContent=now(); b.appendChild(tm);
     const acts=document.createElement("div"); acts.className="acts";
-    const c=document.createElement("button"); c.className="act"; c.title="نسخ"; c.setAttribute("aria-label","نسخ");
+    const c=document.createElement("button"); c.className="act"; c.title=t("copy"); c.setAttribute("aria-label",t("copy"));
     c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-    c.onclick=async()=>{ try{ await navigator.clipboard.writeText(t); toast("تم النسخ"); }catch(e){ toast("تعذر النسخ"); } };
-    const v=document.createElement("button"); v.className="act"; v.title="استمع"; v.setAttribute("aria-label","استمع");
+    c.onclick=async()=>{ try{ await navigator.clipboard.writeText(c0); toast(t("copied")); }catch(e){ toast(t("copyFail")); } };
+    const v=document.createElement("button"); v.className="act"; v.title=t("listen"); v.setAttribute("aria-label",t("listen"));
     v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>';
-    v.onclick=()=>speak(t);
+    v.onclick=()=>speak(c0);
     acts.append(c,v); b.appendChild(acts);
   }
   m.append(avatar(!isErr), b); inner.appendChild(m); scrollDown();
 }
 
-function showTyping(){
-  const m=document.createElement("div"); m.className="msg bot typing"; m.id="typing";
-  const d=document.createElement("div"); d.className="agro-loading"; d.setAttribute("role","status"); d.setAttribute("aria-label","جاري التفكير"); d.innerHTML="<span></span>".repeat(5);
-  m.append(avatar(true), d); inner.appendChild(m); scrollDown();
+/* ===== Complex-request detection: decides which loader to show ===== */
+const COMPLEX_RE = new RegExp([
+  "step[- ]by[- ]step","in detail","detailed","analy[sz]e","analysis","compare","comparison","\\bplan\\b","schedule","strategy","calculate","report","diagnos","design","optimi[sz]e","budget",
+  "étape par étape","détaill","analyse","compar","planifi","calendrier","stratégie","calcul","rapport","diagnostic","optimis","budget",
+  "بالتفصيل","مفصل","تحليل","حلل","قارن","مقارنة","خطة","برنامج","جدول","استراتيجية","احسب","حساب","تقرير","تشخيص","صمم","ميزانية","دراسة"
+].join("|"),"i");
+function isComplex(text){
+  return text.length>140 || COMPLEX_RE.test(text) || (text.match(/[?؟]/g)||[]).length>=2;
 }
-function hideTyping(){ const t=$("typing"); if(t) t.remove(); }
+
+/* Cube faces — same colours/layout as the original Uiverse loader (R red, Y yellow, G green, B blue, W white) */
+const CUBE_COLORS = {R:"#ff3d00",Y:"#ffeb3b",G:"#4caf50",B:"#2196f3",W:"#ffffff"};
+const CUBE_FACES = {front:"RYGBWYGBR",back:"GRYBWRYGB",left:"YGBRWGBYR",right:"GRYBWRYGB",top:"BYRGWYRGB",bottom:"WGBRYGBWR"};
+function buildCube(){
+  const wrap=document.createElement("div"); wrap.className="my-loader"; wrap.setAttribute("aria-hidden","true");
+  const cube=document.createElement("div"); cube.className="rubiks-cube";
+  Object.entries(CUBE_FACES).forEach(([name,seq])=>{
+    const f=document.createElement("div"); f.className="face "+name;
+    [...seq].forEach(ch=>{ const c=document.createElement("div"); c.className="cube"; c.style.background=CUBE_COLORS[ch]; f.appendChild(c); });
+    cube.appendChild(f);
+  });
+  wrap.appendChild(cube); return wrap;
+}
+
+function showTyping(complex){
+  const m=document.createElement("div"); m.className="msg bot typing"; m.id="typing";
+  m.setAttribute("role","status"); m.setAttribute("aria-label",t("thinkingLbl"));
+  let body;
+  if(complex){
+    body=document.createElement("div"); body.className="deep";
+    const txt=document.createElement("div"); txt.className="deep-txt"; txt.textContent=t("deep");
+    body.append(buildCube(), txt);
+  }else{
+    body=document.createElement("div"); body.className="agro-loading"; body.setAttribute("aria-hidden","true"); body.innerHTML="<span></span>".repeat(5);
+  }
+  m.append(avatar(true), body); inner.appendChild(m); scrollDown();
+}
+function hideTyping(){ const el=$("typing"); if(el) el.remove(); }
 
 function renderSessions(){
   const box=$("sessions"); box.innerHTML="";
-  if(!sessions.length){ box.innerHTML='<div class="empty-note">لا توجد محادثات سابقة</div>'; return; }
+  if(!sessions.length){ box.innerHTML='<div class="empty-note"></div>'; box.firstChild.textContent=t("empty"); return; }
   sessions.forEach(s=>{
     const r=document.createElement("div"); r.className="srow"+(s.id===current?" active":"");
-    const t=document.createElement("span"); t.className="stitle"; t.textContent=s.title;
-    const d=document.createElement("button"); d.className="sdel"; d.title="حذف"; d.setAttribute("aria-label","حذف");
+    const ti=document.createElement("span"); ti.className="stitle"; ti.textContent=s.title;
+    const d=document.createElement("button"); d.className="sdel"; d.title=t("del"); d.setAttribute("aria-label",t("del"));
     d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2m2 0-1 13a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2L7 7"/></svg>';
-    d.onclick=e=>{ e.stopPropagation(); sessions=sessions.filter(x=>x.id!==s.id); save(); if(current===s.id) newChat(); else renderSessions(); toast("تم حذف المحادثة"); };
-    r.onclick=()=>openSession(s.id); r.append(t,d); box.appendChild(r);
+    d.onclick=e=>{ e.stopPropagation(); sessions=sessions.filter(x=>x.id!==s.id); save(); if(current===s.id) newChat(); else renderSessions(); toast(t("deleted")); };
+    r.onclick=()=>openSession(s.id); r.append(ti,d); box.appendChild(r);
   });
 }
 
@@ -309,17 +445,17 @@ async function send(text){
   let s = sessions.find(x=>x.id===current);
   if(!s){ s={id:String(Date.now()),title:text.slice(0,40),messages:[]}; sessions.unshift(s); current=s.id; }
   addUser(text); s.messages.push({role:"user",content:text});
-  showTyping();
+  showTyping(isComplex(text));
 
   try{
-    const res = await fetch(API+"/?q="+encodeURIComponent(text));
+    const res = await fetch(API+"/?q="+encodeURIComponent(text)+"&lang="+lang);
     const reply=(await res.text()).trim();
     hideTyping();
     if(!res.ok) throw new Error(reply||("HTTP "+res.status));
-    const ans = reply || "لم يصلني رد من الخادم.";
+    const ans = reply || t("noReply");
     addBot(ans); s.messages.push({role:"assistant",content:ans});
   }catch(err){
-    hideTyping(); addBot("حدث خطأ: "+err.message, true);
+    hideTyping(); addBot(t("errPrefix")+err.message, true);
   }
   save(); renderSessions();
   busy=false; sendBtn.disabled=false; input.focus();
@@ -327,7 +463,7 @@ async function send(text){
   return last.role==="assistant" ? last.content : "";
 }
 
-// ===== الصوت =====
+// ===== Voice =====
 const player = new Audio();
 player.crossOrigin = "anonymous";
 const THRESHOLD = 0.03, SILENCE = 1200;
@@ -336,19 +472,18 @@ let voiceOn = false, stream = null, audioCtx = null, analyser = null, recorder =
 
 function speak(text, done){
   player.onended = done || null;
-  player.onerror = ()=>{ toast("الصوت غير متاح حالياً"); if(done) done(); };
+  player.onerror = ()=>{ toast(t("ttsFail")); if(done) done(); };
   if(outCtx) outCtx.resume();
-  player.src = API+"/tts?text="+encodeURIComponent(text.slice(0,600));
+  player.src = API+"/tts?text="+encodeURIComponent(text.slice(0,600))+"&lang="+lang;
   player.play().catch(()=>{ if(done) done(); });
 }
 
-function voiceState(t){ $("voiceStatus").textContent=t; }
+function voiceState(s){ $("voiceStatus").textContent=s; }
 
-// ===== حركة الأعمدة مع الصوت =====
+// ===== Bars react to audio =====
 const bars = document.querySelectorAll("#voiceScreen .agro-loading span");
 let outCtx = null, outAnalyser = null, frame = null;
 
-// يمرر صوت النموذج عبر محلل (مرة واحدة فقط، ولا يغلق أبداً)
 function setupOutput(){
   if(!outCtx){
     outCtx = new AudioContext();
@@ -365,7 +500,6 @@ function animateBars(){
   if(source && stream){
     const data = new Uint8Array(source.frequencyBinCount);
     source.getByteFrequencyData(data);
-    // كل عمود يمثل نطاق ترددات من الصوت البشري
     const hz = source.context.sampleRate / source.fftSize;
     const bands = [[80,250],[250,500],[500,1000],[1000,2000],[2000,4000]];
     bars.forEach((bar,i)=>{
@@ -384,7 +518,6 @@ function volume(){
   return Math.sqrt(d.reduce((a,v)=>a+v*v,0)/d.length);
 }
 
-// VAD: يسجل ثم يتوقف عند الصمت
 function listen(){
   if(!voiceOn) return;
   const chunks=[], started=Date.now();
@@ -397,11 +530,11 @@ function listen(){
     reply(new Blob(chunks,{type:rec.mimeType}));
   };
   rec.start();
-  voiceState("🎤 تكلم، أنا أستمع");
+  voiceState(t("listening"));
   vadTimer=setInterval(()=>{
-    const t=Date.now();
-    if(volume()>THRESHOLD){ spoke=true; last=t; }
-    if((spoke && t-last>SILENCE) || (!spoke && t-started>8000) || t-started>30000){
+    const n=Date.now();
+    if(volume()>THRESHOLD){ spoke=true; last=n; }
+    if((spoke && n-last>SILENCE) || (!spoke && n-started>8000) || n-started>30000){
       clearInterval(vadTimer); rec.stop();
     }
   },100);
@@ -409,23 +542,23 @@ function listen(){
 
 async function reply(blob){
   try{
-    voiceState("🤔 أفكر…");
-    const res=await fetch(API+"/stt",{method:"POST",headers:{"Content-Type":blob.type},body:blob});
+    voiceState(t("thinking"));
+    const res=await fetch(API+"/stt?lang="+lang,{method:"POST",headers:{"Content-Type":blob.type},body:blob});
     if(!res.ok) throw new Error("stt");
     const question=(await res.text()).trim();
     if(!voiceOn) return;
     if(!question) return listen();
     const answer=await send(question);
     if(!voiceOn) return;
-    if(answer){ voiceState("🔊 أتحدث…"); speak(clean(answer), listen); } else listen();
-  }catch(e){ toast("تعذر التعرف على الكلام"); stopVoice(); }
+    if(answer){ voiceState(t("speaking")); speak(clean(answer), listen); } else listen();
+  }catch(e){ toast(t("sttFail")); stopVoice(); }
 }
 
 function stopVoice(){
   voiceOn=false; clearInterval(vadTimer); cancelAnimationFrame(frame);
   bars.forEach(b=>b.style.transform=""); player.onended=null; player.pause();
   if(recorder && recorder.state!=="inactive") recorder.stop();
-  if(stream) stream.getTracks().forEach(t=>t.stop());
+  if(stream) stream.getTracks().forEach(tr=>tr.stop());
   if(audioCtx) audioCtx.close();
   stream=audioCtx=recorder=null;
   micBtn.classList.remove("on"); $("voiceScreen").classList.remove("on");
@@ -434,7 +567,7 @@ function stopVoice(){
 micBtn.onclick=async()=>{
   if(voiceOn) return stopVoice();
   voiceOn=true; micBtn.classList.add("on");
-  $("voiceScreen").classList.add("on"); voiceState("جاري تشغيل الميكروفون…");
+  $("voiceScreen").classList.add("on"); voiceState(t("micStarting"));
   try{
     setupOutput();
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
@@ -445,7 +578,7 @@ micBtn.onclick=async()=>{
     if(!voiceOn) return;
     cancelAnimationFrame(frame); animateBars();
     listen();
-  }catch(e){ toast("تعذر استعمال الميكروفون"); stopVoice(); }
+  }catch(e){ toast(t("micFail")); stopVoice(); }
 };
 
 $("voiceClose").onclick=stopVoice;
@@ -460,9 +593,11 @@ function openMenu(){ $("sidebar").classList.add("open"); $("backdrop").classList
 function closeMenu(){ $("sidebar").classList.remove("open"); $("backdrop").classList.remove("on"); }
 $("menuBtn").onclick=openMenu; $("backdrop").onclick=closeMenu;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeMenu(); });
+$("langs").addEventListener("click",e=>{ const b=e.target.closest("button[data-lang]"); if(b) applyLang(b.dataset.lang); });
 
-try{ const t=localStorage.getItem("agro_theme"); if(t) document.documentElement.dataset.theme=t; }catch(e){}
-load(); renderSessions(); welcome(); input.focus();
+try{ const th=localStorage.getItem("agro_theme"); if(th) document.documentElement.dataset.theme=th; }catch(e){}
+let startLang="en"; try{ startLang=localStorage.getItem("agro_lang")||"en"; }catch(e){}
+load(); applyLang(startLang); input.focus();
 </script>
 </body>
 </html>
