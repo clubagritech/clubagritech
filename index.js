@@ -1,6 +1,8 @@
+
 import { askLLM } from "./llm.js";
 import { speechToText, textToSpeech } from "./voice.js";
 import { findCity, getWeather } from "./weather.js";
+import { getVegetation } from "./vegetation.js";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -25,64 +27,190 @@ export default {
     }
 
     const url = new URL(request.url);
+
     const langParam = (url.searchParams.get("lang") || "").toLowerCase();
     const lang = LANGS.includes(langParam) ? langParam : "ar";
 
-    // تحويل الكلام إلى نص
-    if (url.pathname === "/stt" && request.method === "POST") {
-      try {
-        return new Response(await speechToText(env, request), { headers: CORS });
-      } catch (err) {
-        console.error(err.message);
-        return new Response("تعذر التعرف على الكلام", { status: 502, headers: CORS });
-      }
-    }
+    // =========================================
+    // 1. MODIS VEGETATION API
+    // NDVI / EVI / DetailedQA
+    // =========================================
+    if (url.pathname === "/vegetation" && request.method === "GET") {
+      const lat = Number(url.searchParams.get("lat"));
+      const lon = Number(url.searchParams.get("lon"));
 
-    // تحويل النص إلى صوت
-    if (url.pathname === "/tts") {
-      const text = (url.searchParams.get("text") || "").trim().slice(0, 600);
-      if (!text) return new Response("نص فارغ", { status: 400, headers: CORS });
+      if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lon) ||
+        lat < -90 ||
+        lat > 90 ||
+        lon < -180 ||
+        lon > 180
+      ) {
+        return Response.json(
+          { error: "Invalid coordinates" },
+          {
+            status: 400,
+            headers: CORS,
+          }
+        );
+      }
+
       try {
-        return new Response(await textToSpeech(env, text), {
-          headers: { ...CORS, "Content-Type": "audio/mpeg" },
+        const vegetation = await getVegetation({
+          lat,
+          lon,
+          env,
+        });
+
+        return Response.json(vegetation, {
+          headers: {
+            ...CORS,
+            "Content-Type": "application/json; charset=utf-8",
+          },
         });
       } catch (err) {
-        console.error(err.message);
-        return new Response("الصوت غير متاح حالياً", { status: 502, headers: CORS });
+        console.error("MODIS error:", err.message);
+
+        return Response.json(
+          {
+            error: "Vegetation data unavailable",
+            source: "NASA MODIS MOD13Q1 V061",
+          },
+          {
+            status: 502,
+            headers: CORS,
+          }
+        );
       }
     }
 
+    // =========================================
+    // 2. SPEECH TO TEXT
+    // =========================================
+    if (url.pathname === "/stt" && request.method === "POST") {
+      try {
+        return new Response(
+          await speechToText(env, request),
+          {
+            headers: {
+              ...CORS,
+              "Content-Type": "text/plain; charset=utf-8",
+            },
+          }
+        );
+      } catch (err) {
+        console.error("STT error:", err.message);
+
+        return new Response("تعذر التعرف على الكلام", {
+          status: 502,
+          headers: CORS,
+        });
+      }
+    }
+
+    // =========================================
+    // 3. TEXT TO SPEECH
+    // =========================================
+    if (url.pathname === "/tts" && request.method === "GET") {
+      const text = (url.searchParams.get("text") || "")
+        .trim()
+        .slice(0, 600);
+
+      if (!text) {
+        return new Response("نص فارغ", {
+          status: 400,
+          headers: CORS,
+        });
+      }
+
+      try {
+        return new Response(
+          await textToSpeech(env, text),
+          {
+            headers: {
+              ...CORS,
+              "Content-Type": "audio/mpeg",
+            },
+          }
+        );
+      } catch (err) {
+        console.error("TTS error:", err.message);
+
+        return new Response("الصوت غير متاح حالياً", {
+          status: 502,
+          headers: CORS,
+        });
+      }
+    }
+
+    // =========================================
+    // 4. MAIN AI CHAT
+    // =========================================
     const prompt = (url.searchParams.get("q") || "").slice(0, 500);
 
-    // بدون q: قدّم صفحة الدردشة وملفاتها (public)
+    // بدون سؤال: عرض الواجهة وملفات public
     if (!prompt) {
       return env.ASSETS.fetch(request);
     }
 
     try {
-      // الموقع: من lat/lon فالرابط، ولا من اسم المدينة فالسؤال
-      const lat = parseFloat(url.searchParams.get("lat"));
-      const lon = parseFloat(url.searchParams.get("lon"));
-      const place =
-        Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : findCity(prompt);
+      // تحديد الموقع من الإحداثيات أو اسم المدينة
+      const lat = Number(url.searchParams.get("lat"));
+      const lon = Number(url.searchParams.get("lon"));
 
+      const validCoordinates =
+        Number.isFinite(lat) &&
+        Number.isFinite(lon) &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lon >= -180 &&
+        lon <= 180;
+
+      const place = validCoordinates
+        ? { lat, lon }
+        : findCity(prompt);
+
+      // =========================================
+      // 5. WEATHER ENGINE
+      // =========================================
       let weather = "";
+
       if (place) {
         try {
           weather = await getWeather(place);
         } catch (err) {
-          console.error(err.message);
-          weather = "بيانات الطقس ما متوفراش دابا. گولها للمستخدم إلا سول على الطقس، وما تخترعش أرقام.";
+          console.error("Weather error:", err.message);
+
+          weather =
+            "بيانات الطقس غير متوفرة حالياً. لا تخترع أرقاماً أو توقعات جوية.";
         }
       }
 
-      const answer = await askLLM(env, prompt, lang, weather);
+      // =========================================
+      // 6. LLM ENGINE
+      // =========================================
+      const answer = await askLLM(
+        env,
+        prompt,
+        lang,
+        weather
+      );
+
       return new Response(answer, {
-        headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" },
+        headers: {
+          ...CORS,
+          "Content-Type": "text/plain; charset=utf-8",
+        },
       });
+
     } catch (err) {
-      console.error(err.message);
-      return new Response(UNAVAILABLE[lang], { status: 500, headers: CORS });
+      console.error("Main AI error:", err.message);
+
+      return new Response(UNAVAILABLE[lang], {
+        status: 500,
+        headers: CORS,
+      });
     }
   },
 };
