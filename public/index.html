@@ -118,7 +118,7 @@ svg{width:17px;height:17px;flex-shrink:0}
 .voice-screen{position:fixed;inset:0;z-index:920;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px}
 .voice-screen.on{display:flex}
 .voice-screen .agro-loading{width:100%;height:50vh;gap:4vw;direction:ltr}
-.voice-screen .agro-loading span{width:7vw;max-width:48px;height:40vh;border-radius:99px}
+.voice-screen .agro-loading span{width:7vw;max-width:48px;height:40vh;border-radius:99px;animation:none;transform:scaleY(.05);transition:transform .08s linear}
 .voice-status{font-size:18px;font-weight:600}
 .voice-close{padding:12px 28px;border-radius:999px;background:var(--danger);color:#fff;font-weight:600}
 .hint{text-align:center;font-size:10px;color:var(--dim);margin-top:9px}
@@ -329,6 +329,7 @@ async function send(text){
 
 // ===== الصوت =====
 const player = new Audio();
+player.crossOrigin = "anonymous";
 const THRESHOLD = 0.03, SILENCE = 1200;
 const micBtn = $("mic");
 let voiceOn = false, stream = null, audioCtx = null, analyser = null, recorder = null, vadTimer = null;
@@ -336,11 +337,46 @@ let voiceOn = false, stream = null, audioCtx = null, analyser = null, recorder =
 function speak(text, done){
   player.onended = done || null;
   player.onerror = ()=>{ toast("الصوت غير متاح حالياً"); if(done) done(); };
+  if(outCtx) outCtx.resume();
   player.src = API+"/tts?text="+encodeURIComponent(text.slice(0,600));
   player.play().catch(()=>{ if(done) done(); });
 }
 
 function voiceState(t){ $("voiceStatus").textContent=t; }
+
+// ===== حركة الأعمدة مع الصوت =====
+const bars = document.querySelectorAll("#voiceScreen .agro-loading span");
+let outCtx = null, outAnalyser = null, frame = null;
+
+// يمرر صوت النموذج عبر محلل (مرة واحدة فقط، ولا يغلق أبداً)
+function setupOutput(){
+  if(!outCtx){
+    outCtx = new AudioContext();
+    outAnalyser = outCtx.createAnalyser();
+    outAnalyser.fftSize = 256;
+    outCtx.createMediaElementSource(player).connect(outAnalyser);
+    outAnalyser.connect(outCtx.destination);
+  }
+  outCtx.resume();
+}
+
+function animateBars(){
+  const source = !player.paused ? outAnalyser : analyser;
+  if(source && stream){
+    const data = new Uint8Array(source.frequencyBinCount);
+    source.getByteFrequencyData(data);
+    // كل عمود يمثل نطاق ترددات من الصوت البشري
+    const hz = source.context.sampleRate / source.fftSize;
+    const bands = [[80,250],[250,500],[500,1000],[1000,2000],[2000,4000]];
+    bars.forEach((bar,i)=>{
+      const from = Math.floor(bands[i][0]/hz);
+      const part = data.slice(from, Math.max(from+1, Math.ceil(bands[i][1]/hz)));
+      const level = part.reduce((a,v)=>a+v,0) / part.length / 255;
+      bar.style.transform = "scaleY("+Math.min(1, .05 + level*level*1.6).toFixed(3)+")";
+    });
+  }
+  frame = requestAnimationFrame(animateBars);
+}
 
 function volume(){
   const d=new Float32Array(analyser.fftSize);
@@ -386,7 +422,8 @@ async function reply(blob){
 }
 
 function stopVoice(){
-  voiceOn=false; clearInterval(vadTimer); player.onended=null; player.pause();
+  voiceOn=false; clearInterval(vadTimer); cancelAnimationFrame(frame);
+  bars.forEach(b=>b.style.transform=""); player.onended=null; player.pause();
   if(recorder && recorder.state!=="inactive") recorder.stop();
   if(stream) stream.getTracks().forEach(t=>t.stop());
   if(audioCtx) audioCtx.close();
@@ -399,11 +436,14 @@ micBtn.onclick=async()=>{
   voiceOn=true; micBtn.classList.add("on");
   $("voiceScreen").classList.add("on"); voiceState("جاري تشغيل الميكروفون…");
   try{
+    setupOutput();
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
     audioCtx=new AudioContext();
     analyser=audioCtx.createAnalyser();
     audioCtx.createMediaStreamSource(stream).connect(analyser);
     await audioCtx.resume();
+    if(!voiceOn) return;
+    cancelAnimationFrame(frame); animateBars();
     listen();
   }catch(e){ toast("تعذر استعمال الميكروفون"); stopVoice(); }
 };
