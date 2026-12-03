@@ -90,11 +90,16 @@ svg{width:17px;height:17px;flex-shrink:0}
 .act:hover{background:var(--panel-2);color:var(--text)}
 .act svg{width:14px;height:14px}
 .typing .avatar{animation:pulse 1.4s ease-in-out infinite}
-.dots{display:flex;gap:4px;padding:13px 14px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;align-self:flex-start}
-.dots span{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:bounce 1.2s infinite}
-.dots span:nth-child(2){animation-delay:.12s}.dots span:nth-child(3){animation-delay:.24s}
+/* From Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/ugly-bulldog-75
+   MIT License, Copyright (c) satyamchaudharydev (satyam) */
+.agro-loading{--speed-of-animation:.9s;--first-color:#4c86f9;--second-color:#49a84c;--third-color:#f6bb02;--fourth-color:#f6bb02;--fifth-color:#2196f3;display:flex;justify-content:center;align-items:center;width:100px;gap:6px;height:100px}
+.agro-loading span{width:4px;height:50px;background:var(--first-color);animation:agro-scale var(--speed-of-animation) ease-in-out infinite}
+.agro-loading span:nth-child(2){background:var(--second-color);animation-delay:-.8s}
+.agro-loading span:nth-child(3){background:var(--third-color);animation-delay:-.7s}
+.agro-loading span:nth-child(4){background:var(--fourth-color);animation-delay:-.6s}
+.agro-loading span:nth-child(5){background:var(--fifth-color);animation-delay:-.5s}
+@keyframes agro-scale{0%,40%,100%{transform:scaleY(.05)}20%{transform:scaleY(1)}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes bounce{0%,70%,100%{transform:none;opacity:.35}35%{transform:translateY(-4px);opacity:1}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,119,87,.35)}50%{box-shadow:0 0 0 6px rgba(217,119,87,0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 
@@ -107,6 +112,15 @@ svg{width:17px;height:17px;flex-shrink:0}
 .send{width:40px;height:40px;border-radius:11px;background:var(--text);color:var(--bg);display:grid;place-items:center;transition:.18s}
 .send:hover:not(:disabled){background:var(--accent);color:#fff}
 .send:disabled{opacity:.35;cursor:not-allowed}
+.mic{width:40px;height:40px;border-radius:11px;color:var(--muted);display:grid;place-items:center;flex-shrink:0}
+.mic:hover{background:var(--panel-2);color:var(--text)}
+.mic.on{background:var(--danger);color:#fff}
+.voice-screen{position:fixed;inset:0;z-index:920;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px}
+.voice-screen.on{display:flex}
+.voice-screen .agro-loading{width:100%;height:50vh;gap:4vw;direction:ltr}
+.voice-screen .agro-loading span{width:7vw;max-width:48px;height:40vh;border-radius:99px}
+.voice-status{font-size:18px;font-weight:600}
+.voice-close{padding:12px 28px;border-radius:999px;background:var(--danger);color:#fff;font-weight:600}
 .hint{text-align:center;font-size:10px;color:var(--dim);margin-top:9px}
 
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,10px);background:var(--panel);border:1px solid var(--line-strong);padding:10px 18px;border-radius:12px;font-size:12.5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:950}
@@ -165,6 +179,9 @@ svg{width:17px;height:17px;flex-shrink:0}
       <div class="composer">
         <div class="bar">
           <input id="input" type="text" maxlength="500" placeholder="اكتب سؤالك لـ AgroSynth…" autocomplete="off" aria-label="سؤالك">
+          <button class="mic" id="mic" type="button" aria-label="محادثة صوتية" title="محادثة صوتية">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
           <button class="send" id="send" aria-label="إرسال">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
           </button>
@@ -173,6 +190,11 @@ svg{width:17px;height:17px;flex-shrink:0}
       </div>
     </div>
   </main>
+</div>
+<div class="voice-screen" id="voiceScreen" role="dialog" aria-label="محادثة صوتية">
+  <div class="agro-loading" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="voice-status" id="voiceStatus" role="status"></div>
+  <button class="voice-close" id="voiceClose" type="button">إنهاء المحادثة</button>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -242,14 +264,17 @@ function addBot(text, isErr){
     const c=document.createElement("button"); c.className="act"; c.title="نسخ"; c.setAttribute("aria-label","نسخ");
     c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     c.onclick=async()=>{ try{ await navigator.clipboard.writeText(t); toast("تم النسخ"); }catch(e){ toast("تعذر النسخ"); } };
-    acts.appendChild(c); b.appendChild(acts);
+    const v=document.createElement("button"); v.className="act"; v.title="استمع"; v.setAttribute("aria-label","استمع");
+    v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>';
+    v.onclick=()=>speak(t);
+    acts.append(c,v); b.appendChild(acts);
   }
   m.append(avatar(!isErr), b); inner.appendChild(m); scrollDown();
 }
 
 function showTyping(){
   const m=document.createElement("div"); m.className="msg bot typing"; m.id="typing";
-  const d=document.createElement("div"); d.className="dots"; d.innerHTML="<span></span><span></span><span></span>";
+  const d=document.createElement("div"); d.className="agro-loading"; d.setAttribute("role","status"); d.setAttribute("aria-label","جاري التفكير"); d.innerHTML="<span></span>".repeat(5);
   m.append(avatar(true), d); inner.appendChild(m); scrollDown();
 }
 function hideTyping(){ const t=$("typing"); if(t) t.remove(); }
@@ -298,7 +323,93 @@ async function send(text){
   }
   save(); renderSessions();
   busy=false; sendBtn.disabled=false; input.focus();
+  const last=s.messages[s.messages.length-1];
+  return last.role==="assistant" ? last.content : "";
 }
+
+// ===== الصوت =====
+const player = new Audio();
+const THRESHOLD = 0.03, SILENCE = 1200;
+const micBtn = $("mic");
+let voiceOn = false, stream = null, audioCtx = null, analyser = null, recorder = null, vadTimer = null;
+
+function speak(text, done){
+  player.onended = done || null;
+  player.onerror = ()=>{ toast("الصوت غير متاح حالياً"); if(done) done(); };
+  player.src = API+"/tts?text="+encodeURIComponent(text.slice(0,600));
+  player.play().catch(()=>{ if(done) done(); });
+}
+
+function voiceState(t){ $("voiceStatus").textContent=t; }
+
+function volume(){
+  const d=new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(d);
+  return Math.sqrt(d.reduce((a,v)=>a+v*v,0)/d.length);
+}
+
+// VAD: يسجل ثم يتوقف عند الصمت
+function listen(){
+  if(!voiceOn) return;
+  const chunks=[], started=Date.now();
+  let spoke=false, last=started;
+  const rec = recorder = new MediaRecorder(stream);
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{
+    if(!voiceOn || rec!==recorder) return;
+    if(!spoke) return listen();
+    reply(new Blob(chunks,{type:rec.mimeType}));
+  };
+  rec.start();
+  voiceState("🎤 تكلم، أنا أستمع");
+  vadTimer=setInterval(()=>{
+    const t=Date.now();
+    if(volume()>THRESHOLD){ spoke=true; last=t; }
+    if((spoke && t-last>SILENCE) || (!spoke && t-started>8000) || t-started>30000){
+      clearInterval(vadTimer); rec.stop();
+    }
+  },100);
+}
+
+async function reply(blob){
+  try{
+    voiceState("🤔 أفكر…");
+    const res=await fetch(API+"/stt",{method:"POST",headers:{"Content-Type":blob.type},body:blob});
+    if(!res.ok) throw new Error("stt");
+    const question=(await res.text()).trim();
+    if(!voiceOn) return;
+    if(!question) return listen();
+    const answer=await send(question);
+    if(!voiceOn) return;
+    if(answer){ voiceState("🔊 أتحدث…"); speak(clean(answer), listen); } else listen();
+  }catch(e){ toast("تعذر التعرف على الكلام"); stopVoice(); }
+}
+
+function stopVoice(){
+  voiceOn=false; clearInterval(vadTimer); player.onended=null; player.pause();
+  if(recorder && recorder.state!=="inactive") recorder.stop();
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  if(audioCtx) audioCtx.close();
+  stream=audioCtx=recorder=null;
+  micBtn.classList.remove("on"); $("voiceScreen").classList.remove("on");
+}
+
+micBtn.onclick=async()=>{
+  if(voiceOn) return stopVoice();
+  voiceOn=true; micBtn.classList.add("on");
+  $("voiceScreen").classList.add("on"); voiceState("جاري تشغيل الميكروفون…");
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    audioCtx=new AudioContext();
+    analyser=audioCtx.createAnalyser();
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+    await audioCtx.resume();
+    listen();
+  }catch(e){ toast("تعذر استعمال الميكروفون"); stopVoice(); }
+};
+
+$("voiceClose").onclick=stopVoice;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && voiceOn) stopVoice(); });
 
 sendBtn.onclick=()=>send(input.value);
 input.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); send(input.value); } });
