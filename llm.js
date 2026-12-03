@@ -19,11 +19,12 @@ const SYSTEM = `${SYSTEM_PROMPT.trim()}\n\nالقواعد:\n${buildRules()}`;
 // لغات الواجهة المدعومة
 const LANG_NAMES = { en: "English", ar: "العربية", fr: "français" };
 
-export async function askLLM(env, prompt, lang = "ar") {
+export async function askLLM(env, prompt, lang = "ar", weather = "") {
   const errors = [];
   const system =
     SYSTEM +
-    `\n\nأجب دائماً بلغة المستخدم المختارة: ${LANG_NAMES[lang] || LANG_NAMES.ar}.`;
+    `\n\nأجب دائماً بلغة المستخدم المختارة: ${LANG_NAMES[lang] || LANG_NAMES.ar}.` +
+    (weather ? `\n\n${weather}` : "");
 
   for (const provider of PROVIDERS) {
     try {
