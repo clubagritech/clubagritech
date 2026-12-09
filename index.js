@@ -21,6 +21,9 @@ const UNAVAILABLE = {
   fr: "Le service est momentanément indisponible, réessayez plus tard.",
 };
 
+// مدة بقاء وضع المؤسسين مفعّل بعد إرسال الكود (ثواني)
+const CREATOR_SESSION_SECONDS = 2 * 60 * 60;
+
 // تحويل نتائج AgroWiki إلى نص يفهمه النموذج
 function formatWiki(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return "";
@@ -28,6 +31,52 @@ function formatWiki(rows) {
     "معطيات من موسوعة AgroWiki:\n" +
     JSON.stringify(rows).slice(0, 3000)
   );
+}
+
+// =========================================
+// وضع المؤسسين: كوكي موقّع (HMAC) باش الوضع يبقى مفعّل
+// بلا ما الكود يتعاود يتبعت فـ الرابط
+// =========================================
+async function hmacHex(secret, message) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+  return [...new Uint8Array(sig)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function makeCreatorToken(env) {
+  const exp = String(Date.now() + CREATOR_SESSION_SECONDS * 1000);
+  return `${exp}.${await hmacHex(env.CREATOR_CODE, exp)}`;
+}
+
+async function verifyCreatorToken(env, token) {
+  if (!env.CREATOR_CODE || !token) return false;
+  const [exp, sig] = token.split(".");
+  if (!exp || !sig || !(Number(exp) > Date.now())) return false;
+  const expected = await hmacHex(env.CREATOR_CODE, exp);
+  if (sig.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) {
+    diff |= sig.charCodeAt(i) ^ expected.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function getCookie(request, name) {
+  const header = request.headers.get("Cookie") || "";
+  for (const part of header.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return "";
 }
 
 export default {
@@ -166,19 +215,28 @@ export default {
     // =========================================
     // 4. MAIN AI CHAT
     // =========================================
-    const prompt = (url.searchParams.get("q") || "").slice(0, 500);
+    const rawPrompt = (url.searchParams.get("q") || "").slice(0, 500);
 
     // بدون سؤال: عرض الواجهة وملفات public
-    if (!prompt) {
+    if (!rawPrompt) {
       return env.ASSETS.fetch(request);
     }
 
     try {
-      // نسخة من السؤال بلا الكود السري، تُستعمل فقط فـ البحث (المدينة + AgroWiki).
-      // askLLM كيتوصل بالسؤال الأصلي حيت هو لي كيتحقق من وضع المصمم.
-      const searchPrompt = env.CREATOR_CODE
-        ? prompt.split(env.CREATOR_CODE).join(" ").trim() || "سلام"
-        : prompt;
+      // وضع المؤسسين:
+      //  "first"  = الكود وصل فـ هاد الرسالة (تحية + شكر)
+      //  "active" = الكوكي الموقّع صحيح (كمل الحوار بلا تحية)
+      const code = env.CREATOR_CODE;
+      const codeSent = Boolean(code) && rawPrompt.includes(code);
+      const cookieOk =
+        !codeSent &&
+        (await verifyCreatorToken(env, getCookie(request, "creator")));
+      const creator = codeSent ? "first" : cookieOk ? "active" : null;
+
+      // السؤال بلا الكود، وهو اللي كيمشي للطقس و AgroWiki والنموذج
+      const prompt = codeSent
+        ? rawPrompt.split(code).join(" ").trim() || "سلام"
+        : rawPrompt;
 
       // تحديد الموقع من الإحداثيات أو اسم المدينة
       const lat = Number(url.searchParams.get("lat"));
@@ -192,7 +250,7 @@ export default {
         lon >= -180 &&
         lon <= 180;
 
-      const place = validCoordinates ? { lat, lon } : findCity(searchPrompt);
+      const place = validCoordinates ? { lat, lon } : findCity(prompt);
 
       // =========================================
       // 5. WEATHER ENGINE
@@ -217,7 +275,7 @@ export default {
       let images = [];
 
       try {
-        const rows = await searchAgroWiki(env, searchPrompt);
+        const rows = await searchAgroWiki(env, prompt);
         wiki = formatWiki(rows);
         images = [
           ...new Set(rows.map((r) => getImage(env, r)).filter(Boolean)),
@@ -229,19 +287,28 @@ export default {
       // =========================================
       // 7. LLM ENGINE
       // =========================================
-      let answer = await askLLM(env, prompt, lang, weather, wiki);
+      let answer = await askLLM(env, prompt, lang, weather, wiki, creator);
 
       // إضافة صور AgroWiki في آخر الجواب
       if (images.length) {
         answer += "\n\n" + images.map((u) => `![AgroWiki](${u})`).join("\n");
       }
 
-      return new Response(answer, {
-        headers: {
-          ...CORS,
-          "Content-Type": "text/plain; charset=utf-8",
-        },
-      });
+      const headers = {
+        ...CORS,
+        "Content-Type": "text/plain; charset=utf-8",
+      };
+
+      if (creator) headers["Cache-Control"] = "no-store";
+
+      // الكود تحقق: نفعّلو الوضع بكوكي موقّع (HttpOnly) لمدة ساعتين
+      if (codeSent) {
+        const token = await makeCreatorToken(env);
+        headers["Set-Cookie"] =
+          `creator=${token}; Max-Age=${CREATOR_SESSION_SECONDS}; Path=/; HttpOnly; Secure; SameSite=Strict`;
+      }
+
+      return new Response(answer, { headers });
     } catch (err) {
       console.error("Main AI error:", err.message);
 
