@@ -1,5 +1,6 @@
 import { askLLM } from "./llm.js";
 import { speechToText, textToSpeech } from "./voice.js";
+import { ttsHF } from "./tts-hf.js";
 import { findCity, getWeather } from "./weather.js";
 import { getVegetation } from "./vegetation.js";
 import { searchAgroWiki, getImage } from "./agrowiki.js";
@@ -106,9 +107,13 @@ export default {
 
     // =========================================
     // 3. TEXT TO SPEECH
+    //    الدارجة (ar): Hugging Face أولا، ثم الاحتياطي (voice.js)
+    //    باقي اللغات: voice.js مباشرة
     // =========================================
     if (url.pathname === "/tts" && request.method === "GET") {
       const text = (url.searchParams.get("text") || "")
+        // إزالة صور Markdown التي يضيفها الوكيل حتى لا تُقرأ بالصوت
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
         .trim()
         .slice(0, 600);
 
@@ -119,6 +124,28 @@ export default {
         });
       }
 
+      // المحاولة 1: صوت الدارجة المجاني
+      if (lang === "ar") {
+        try {
+          const res = await ttsHF(env, text);
+
+          if (res.ok) {
+            return new Response(res.body, {
+              headers: {
+                ...CORS,
+                "Content-Type": res.headers.get("Content-Type") || "audio/wav",
+                "Cache-Control": "public, max-age=86400",
+              },
+            });
+          }
+
+          console.error("HF TTS status:", res.status);
+        } catch (err) {
+          console.error("HF TTS error:", err.message);
+        }
+      }
+
+      // المحاولة 2: الاحتياطي (الصوت القديم)
       try {
         return new Response(await textToSpeech(env, text), {
           headers: {
