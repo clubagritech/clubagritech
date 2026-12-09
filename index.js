@@ -174,6 +174,12 @@ export default {
     }
 
     try {
+      // نسخة من السؤال بلا الكود السري، تُستعمل فقط فـ البحث (المدينة + AgroWiki).
+      // askLLM كيتوصل بالسؤال الأصلي حيت هو لي كيتحقق من وضع المصمم.
+      const searchPrompt = env.CREATOR_CODE
+        ? prompt.split(env.CREATOR_CODE).join(" ").trim() || "سلام"
+        : prompt;
+
       // تحديد الموقع من الإحداثيات أو اسم المدينة
       const lat = Number(url.searchParams.get("lat"));
       const lon = Number(url.searchParams.get("lon"));
@@ -186,7 +192,7 @@ export default {
         lon >= -180 &&
         lon <= 180;
 
-      const place = validCoordinates ? { lat, lon } : findCity(prompt);
+      const place = validCoordinates ? { lat, lon } : findCity(searchPrompt);
 
       // =========================================
       // 5. WEATHER ENGINE
@@ -211,7 +217,7 @@ export default {
       let images = [];
 
       try {
-        const rows = await searchAgroWiki(env, prompt);
+        const rows = await searchAgroWiki(env, searchPrompt);
         wiki = formatWiki(rows);
         images = [
           ...new Set(rows.map((r) => getImage(env, r)).filter(Boolean)),
