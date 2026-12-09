@@ -2,7 +2,7 @@ import { askGroq } from "./providers/groq.js";
 import { askGemini } from "./providers/gemini.js";
 import { askMistral } from "./providers/mistral.js";
 import { askOpenRouter } from "./providers/openrouter.js";
-import { SYSTEM_PROMPT } from "./prompts/system.js";
+import { SYSTEM_PROMPT, CREATOR_PROMPT } from "./prompts/system.js";
 import { buildRules } from "./prompts/rules.js";
 import { DARIJA_STYLE } from "./darija.js";
 
@@ -34,22 +34,37 @@ const WIKI_RULE =
 
 const NO_WIKI = "(لا توجد معطيات من AgroWiki لهذا السؤال.)";
 
+// وضع المصمم: يتحقق الـ Worker من الكود السري (CREATOR_CODE) ولا يُكتب الكود فـ أي prompt.
+// كيرجع السؤال بلا الكود + واش الوضع مفعّل.
+function detectCreator(env, prompt) {
+  const code = env.CREATOR_CODE;
+  if (!code || typeof prompt !== "string" || !prompt.includes(code)) {
+    return { isCreator: false, cleanPrompt: prompt };
+  }
+  const cleanPrompt = prompt.split(code).join("").trim() || "سلام";
+  return { isCreator: true, cleanPrompt };
+}
+
 export async function askLLM(env, prompt, lang = "ar", weather = "", wiki = "") {
   const errors = [];
 
   // الدارجة هي الافتراضية: عربية أو لغة غير معروفة
   const isAr = lang === "ar" || !LANG_NAMES[lang];
 
+  // التحقق من وضع المصمم (الكود كيتحيد من السؤال قبل ما يوصل للنموذج)
+  const { isCreator, cleanPrompt } = detectCreator(env, prompt);
+
   const system =
     SYSTEM +
     `\n\nأجب دائماً بلغة المستخدم المختارة: ${LANG_NAMES[lang] || LANG_NAMES.ar}.` +
     (isAr ? `\n\n${DARIJA_STYLE}` : "") +
     (weather ? `\n\n${weather}` : "") +
-    `\n\n${WIKI_RULE}\n\n${wiki || NO_WIKI}`;
+    `\n\n${WIKI_RULE}\n\n${wiki || NO_WIKI}` +
+    (isCreator ? CREATOR_PROMPT : "");
 
   for (const provider of PROVIDERS) {
     try {
-      return await provider.ask(env, prompt, system);
+      return await provider.ask(env, cleanPrompt, system);
     } catch (err) {
       errors.push(`${provider.name}: ${err.message}`);
     }
