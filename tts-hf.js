@@ -26,8 +26,9 @@ function clean(text) {
 async function toLatin(env, text) {
   // إذا كان النص لاتينيا أصلا لا نحتاج تحويلا
   if (!/[\u0600-\u06FF]/.test(text)) return text;
-  const out = await askGroq(env, text, TO_LATIN_PROMPT);
-  return clean(out);
+  const out = clean((await askGroq(env, text, TO_LATIN_PROMPT)) || "");
+  if (!out) throw new Error("empty transliteration");
+  return out;
 }
 
 // يقرأ نتيجة SSE من Gradio ويرجع رابط ملف الصوت
