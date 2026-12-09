@@ -4,6 +4,7 @@ import { askMistral } from "./providers/mistral.js";
 import { askOpenRouter } from "./providers/openrouter.js";
 import { SYSTEM_PROMPT } from "./prompts/system.js";
 import { buildRules } from "./prompts/rules.js";
+import { DARIJA_STYLE } from "./darija.js";
 
 // ترتيب المزودين: الأول هو الأساسي، والباقي احتياطي
 const PROVIDERS = [
@@ -17,7 +18,11 @@ const PROVIDERS = [
 const SYSTEM = `${SYSTEM_PROMPT.trim()}\n\nالقواعد:\n${buildRules()}`;
 
 // لغات الواجهة المدعومة
-const LANG_NAMES = { en: "English", ar: "العربية", fr: "français" };
+const LANG_NAMES = {
+  en: "English",
+  ar: "الدارجة المغربية (بالحروف العربية)",
+  fr: "français",
+};
 
 // قاعدة استعمال موسوعة AgroWiki (تُطبَّق دائماً)
 const WIKI_RULE =
@@ -31,9 +36,14 @@ const NO_WIKI = "(لا توجد معطيات من AgroWiki لهذا السؤال
 
 export async function askLLM(env, prompt, lang = "ar", weather = "", wiki = "") {
   const errors = [];
+
+  // الدارجة هي الافتراضية: عربية أو لغة غير معروفة
+  const isAr = lang === "ar" || !LANG_NAMES[lang];
+
   const system =
     SYSTEM +
     `\n\nأجب دائماً بلغة المستخدم المختارة: ${LANG_NAMES[lang] || LANG_NAMES.ar}.` +
+    (isAr ? `\n\n${DARIJA_STYLE}` : "") +
     (weather ? `\n\n${weather}` : "") +
     `\n\n${WIKI_RULE}\n\n${wiki || NO_WIKI}`;
 
